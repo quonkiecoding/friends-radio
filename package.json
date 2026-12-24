@@ -1,0 +1,24 @@
+{
+  "name": "happify",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "check": "tsc --noEmit",
+    "list": "tsx src/index.ts list",
+    "remove": "tsx src/index.ts remove",
+    "fix": "tsx src/index.ts fix",
+    "page": "tsx src/index.ts page",
+    "sync": "tsx src/index.ts sync",
+    "livetest": "tsx src/index.ts livetest",
+    "web": "tsx src/server.ts",
+    "test": "tsx --test test/*.test.ts",
+    "pull": "tsx src/pull.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}

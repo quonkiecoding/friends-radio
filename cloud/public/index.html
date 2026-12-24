@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Happify</title>
+<!-- Link preview (Discord and others). The Worker replaces __SITE__ with this site's address. -->
+<meta name="description" content="A free shared playlist where friends using different music apps can discover, add and enjoy music together.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Happify">
+<meta property="og:title" content="One playlist for all your friends">
+<meta property="og:description" content="A free shared playlist where friends using different music apps can discover, add and enjoy music together.">
+<meta property="og:url" content="__SITE__/">
+<meta property="og:image" content="__SITE__/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Happify logo: a smiling green face with headphones">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1ed760">
+<link rel="icon" href="/logo.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--g:#1ed760;--soft:#a7a7a7}*{box-sizing:border-box}
+body{margin:0;background:#000;color:#fff;font:15px/1.4 system-ui,sans-serif;display:grid;grid-template-columns:22rem minmax(0,1fr);gap:.5rem;padding:.5rem}
+aside,main{background:#121212;border-radius:.7rem}
+aside{padding:1rem;display:flex;flex-direction:column;position:sticky;top:.5rem;height:calc(100vh - 1rem);overflow:auto;background:radial-gradient(120% 45% at 0 0,#1ed76040,transparent 70%),radial-gradient(90% 40% at 100% 100%,#7c4dff26,transparent 70%),#121212}
+.brand{display:flex;align-items:center;gap:.7rem;padding:.3rem;font-size:1.5rem;font-weight:900;letter-spacing:-.03em}.brand img{width:2.8rem;border-radius:.8rem;box-shadow:0 0 1.6rem #1ed76080}
+.eq{display:flex;align-items:flex-end;gap:3px;height:1.1rem;margin-left:auto}.eq i{width:3px;height:100%;background:#fff;border-radius:2px;transform-origin:bottom;animation:eq 1s ease-in-out infinite alternate}.eq i:nth-child(2){animation-delay:-.6s}.eq i:nth-child(3){animation-delay:-.3s}.eq i:nth-child(4){animation-delay:-.8s}
+@keyframes eq{from{transform:scaleY(.25)}}
+.card{margin-top:.8rem;padding:.9rem;border-radius:1rem;background:#ffffff0a;border:1px solid #ffffff14}
+h4{color:var(--soft);margin:0 0 .5rem;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase}
+input{font:inherit;color:#fff;background:#0006;border:1px solid #ffffff1f;border-radius:2rem;padding:.7rem 1.1rem;width:100%;margin:.25rem 0;transition:.2s}input:focus{outline:0;border-color:var(--g);box-shadow:0 0 0 3px #1ed76033}
+#playlists a{--c:var(--g);display:flex;align-items:center;gap:.7rem;margin:.4rem 0;padding:.7rem .9rem;border-radius:.8rem;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 28%,transparent),#ffffff0a);color:#fff;font-weight:700;text-decoration:none;transition:.2s}
+#playlists a::before{content:"";width:1.3rem;height:1.3rem;flex:none;background:var(--c);-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}#playlists a[data-s="Spotify"]{--i:url(/icons/spotify.svg)}#playlists a::after{content:"↗";margin-left:auto;color:var(--soft)}#playlists a:hover{transform:translateX(4px)}
+#playlists a[data-s="YouTube Music"]{--c:#ff4e45;--i:url(/icons/youtubemusic.svg)}#playlists a[data-s="Apple Music"]{--c:#fb5bc5}#playlists a[data-s="TIDAL"]{--c:#fff;--i:url(/icons/tidal.svg)}#playlists a[data-s="Deezer"]{--c:#b36bff;--i:url(/icons/deezer.svg)}
+.apple{background:linear-gradient(160deg,#fa57c12e,#ffffff0a)}.apple button,.apple a{display:block;width:100%;margin-top:.4rem;padding:.7rem;border:0;border-radius:.8rem;background:#fa57c1;color:#1c0012;font:700 .9rem system-ui;text-align:center;text-decoration:none;cursor:pointer}.apple a{background:#ffffff14;color:#fff}
+#credit{margin-top:auto}
+header{position:sticky;top:0;z-index:2;background:#121212f2;backdrop-filter:blur(12px);padding:1rem 1.5rem;border-radius:.7rem .7rem 0 0}#q{max-width:28rem}
+.hero{display:flex;gap:1.5rem;align-items:flex-end;padding:2rem 1.5rem;background:linear-gradient(#1f3d2b,#121212)}.hero img{width:11rem;height:11rem;object-fit:cover;flex:none;border-radius:.4rem;box-shadow:0 1rem 3rem #000a}
+h1{font-size:clamp(2rem,5vw,4.5rem);letter-spacing:-.04em;margin:0;line-height:1.1;overflow-wrap:anywhere}.hero>div{min-width:0}section{padding:0 1.5rem 1.5rem}p{color:var(--soft)}
+ul{list-style:none;padding:0;margin:0}
+/* Search results: a long list in a box that keeps its height and scrolls. */
+#hits{max-height:min(26rem,60vh);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffffff40 transparent}#hits li{animation:none}#hits p{margin:.5rem}li{display:grid;grid-template-columns:1.5rem 3rem minmax(0,1fr) auto;gap:.9rem;align-items:center;padding:.5rem;border-radius:.4rem;animation:in .35s both;transition:background .2s}li:nth-child(odd){background:#2a2a2a}li:hover{background:#383838}
+li img{width:3rem;border-radius:.25rem}small{display:block;color:var(--soft)}b{font-weight:500}.n{color:var(--soft);text-align:right}.t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+li button{font:inherit;font-weight:700;border:1px solid #727272;background:0;color:#fff;border-radius:2rem;padding:.35rem 1.1rem;cursor:pointer;transition:.2s}li button:hover{border-color:#fff;transform:scale(1.05)}li button:disabled{border-color:transparent;color:var(--g);transform:none}
+nav a{color:var(--soft);font-size:.8rem;margin-left:.8rem;text-decoration:none}nav a:hover{color:#fff;text-decoration:underline}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+body{min-height:100vh;background:radial-gradient(40rem 30rem at 0 0,#1ed76030,transparent 70%),#080908 fixed}
+main{background:#121212b8;border:1px solid #ffffff12}
+aside{font-family:Figtree,system-ui,sans-serif;font-size:16px;padding:1.2rem;background:#ffffff0d;border:1px solid #ffffff1a;box-shadow:inset 0 1px #ffffff1f;backdrop-filter:blur(28px) saturate(160%);-webkit-backdrop-filter:blur(28px) saturate(160%)}
+aside>*{flex:none}
+.card,.card.apple{background:#ffffff0a;border-color:#ffffff14}
+#playlists a{background:#ffffff0d}#playlists a:hover{background:#ffffff1a;transform:none}#playlists a::before{background:#fff;box-shadow:none}
+.apple button{background:var(--g);color:#04150a}.ico{background:#fff!important}
+h4{display:flex;align-items:center;gap:.5rem;color:#fff;font-size:1rem;font-weight:700;letter-spacing:-.01em;text-transform:none}
+.apple button,.apple a{font:700 .95rem Figtree,system-ui,sans-serif;border-radius:2rem}
+.ico{width:1.2rem;height:1.2rem;flex:none;background:var(--c);-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.tag{margin-left:auto;font-size:.7rem;font-weight:500;color:var(--soft);border:1px solid #ffffff33;border-radius:2rem;padding:.05rem .6rem}
+#timer{display:block;font-size:2.6rem;font-weight:900;line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.card p{margin:.2rem 0 0;font-size:.85rem}
+#bar{height:.3rem;margin-top:.7rem;border-radius:1rem;background:#ffffff1a;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--g)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}.stats b{display:block;font-size:1.6rem;font-weight:900}.stats span{color:var(--soft);font-size:.85rem}
+.steps{margin:0;padding-left:1.1rem;color:var(--soft);font-size:.9rem}.steps li{display:list-item;background:none;padding:.15rem 0;animation:none}.steps li:hover{background:none}
+header{padding-right:4.5rem}
+#more{position:fixed;top:1.2rem;right:1.2rem;z-index:5;width:2.6rem;height:2.6rem;border-radius:50%;border:1px solid #ffffff2e;background:#ffffff17;color:#fff;font-size:1.3rem;cursor:pointer;backdrop-filter:blur(12px)}
+#menu{position:fixed;top:4.2rem;right:1.2rem;z-index:5;min-width:11rem;padding:.3rem;border-radius:.8rem;border:1px solid #ffffff2e;background:#242428f2}#menu button{width:100%;text-align:left;font:inherit;color:#fff;background:none;border:0;border-radius:.5rem;padding:.6rem .8rem;cursor:pointer}#menu button:hover{background:#ffffff1f}
+dialog{font-family:Figtree,system-ui,sans-serif;width:min(30rem,calc(100% - 2rem));color:#fff;background:#1c1c20e6;border:1px solid #ffffff2e;border-radius:1.2rem;padding:1.5rem;backdrop-filter:blur(28px)}dialog::backdrop{background:#000a;backdrop-filter:blur(6px)}dialog h2{margin:0}dialog a{color:var(--g);overflow-wrap:anywhere}dialog form button{font:inherit;font-weight:700;border:0;border-radius:2rem;padding:.6rem 1.4rem;cursor:pointer}
+section.songs{container-type:inline-size}
+.cols,#list li{grid-template-columns:1.5rem 3rem minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) 3rem 7.5rem}
+.cols{display:grid;gap:.9rem;padding:0 .5rem .5rem;margin-bottom:.4rem;border-bottom:1px solid #ffffff1f;color:var(--soft);font-size:.85rem}.cols[hidden]{display:none}
+.cols .n{grid-column:1}.cols .head{grid-column:2/4}.cols .al,.cols .by{border-left:1px solid #ffffff2e;padding-left:.9rem}.cols svg{width:1.1rem;height:1.1rem;display:block;margin-left:auto}
+#list .al{color:var(--soft);font-size:.9rem;padding-left:.9rem}#list .by{display:flex;align-items:center;gap:.5rem;min-width:0;padding-left:.9rem;font-size:.9rem}
+.by i{display:grid;place-items:center;flex:none;width:1.6rem;height:1.6rem;border-radius:50%;background:hsl(var(--h) 70% 60%);color:#000;font-style:normal;font-weight:800}
+#list li .by img{width:1.6rem;height:1.6rem;border-radius:50%;object-fit:cover;flex:none}
+.dur{color:var(--soft);font-size:.9rem;text-align:right;font-variant-numeric:tabular-nums}#list nav{display:flex;flex-wrap:wrap;justify-content:flex-end;column-gap:.7rem}#list nav a{margin:0}
+@container (max-width:52rem){.cols,#list li{grid-template-columns:1.5rem 3rem minmax(0,1.4fr) minmax(0,1fr) 3rem 7rem}.cols .al,#list .al{display:none}}
+@media(max-width:46rem){body{display:flex;flex-direction:column}aside{position:static;height:auto}.card{margin-top:.5rem;padding:.7rem}#how,.stats,.card h4{display:none}.card.apple h4,.card.next h4{display:flex}.brand{margin-right:3.2rem}header{padding-right:1.5rem}#timer{font-size:1.8rem}
+body{gap:.6rem;padding:.6rem}aside{padding:.8rem;gap:.6rem;border-radius:1rem}.card{margin:0;padding:.8rem;border-radius:.9rem}
+.brand{padding:0 0 .2rem;font-size:1.35rem}.brand img{width:2.3rem}.eq{margin-left:.2rem}
+aside>.card:not(.next):not(.apple){order:-1}.brand{order:-2}.card:has(#code){display:grid;grid-template-columns:1fr 1fr;gap:.5rem}#code,#name{margin:0;min-width:0;font-size:16px}
+.card:has(#playlists){padding:0;background:none;border:0}#playlists a{flex-direction:column;justify-content:center;padding:.7rem .3rem;gap:.35rem;font-size:.75rem;min-width:0}
+.card.next{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:.8rem}.card.next h4{margin:0;font-size:.9rem}.card.next p{display:none}#bar{grid-column:1/-1}
+.card.apple h4{margin-bottom:.3rem;font-size:.9rem}.apple button,.apple a{padding:.6rem}
+header{padding:.7rem;top:0}#q{margin:0;max-width:none;font-size:16px}section{padding:0 .6rem 1rem}.hero{padding:1.2rem .8rem;gap:.9rem;align-items:center}h1{font-size:1.6rem}
+li{grid-template-columns:3rem minmax(0,1fr) auto;gap:.2rem .7rem;padding:.55rem .4rem}li .n{display:none}li img{grid-row:span 2;align-self:start}li nav{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:.3rem}li nav a{margin:0;padding:.2rem .6rem;border:1px solid #ffffff26;border-radius:2rem;font-size:.72rem}li button{min-height:2.4rem}#playlists{display:flex;flex-wrap:wrap;gap:.4rem}#playlists a{flex:1 1 5rem;margin:0;padding:.6rem;gap:.4rem;font-size:.8rem;justify-content:center;text-align:center}#playlists a::after{display:none}#credit{order:9}.hero img{width:6rem;height:6rem}li nav{grid-column:3/-1}li nav a{margin:0 .8rem 0 0}
+section.songs{container-type:normal}.cols,#list .al,#list .dur{display:none}#list li{grid-template-columns:3rem minmax(0,1fr)}#list li img{grid-area:1/1/span 3}#list li>div{grid-column:2}#list .by{grid-column:2;padding:0;font-size:.8rem;color:var(--soft)}#list .by i{width:1.2rem;height:1.2rem;font-size:.7rem}#list li .by img{grid-area:auto;width:1.2rem;height:1.2rem;align-self:center}#list li nav{grid-column:2;justify-content:flex-start}#list li nav a{margin:0}#list .by.none{display:none}}
+#scare{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#000}#scare video{width:100%;height:100%;object-fit:contain}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#list li.open{position:relative;z-index:3}
+.plat{position:relative;justify-self:end}
+#list .plat button{font:inherit;font-size:.8rem;font-weight:600;color:var(--soft);background:none;border:1px solid #ffffff26;border-radius:2rem;padding:.3rem .8rem;min-height:2rem;width:auto;margin:0;cursor:pointer}
+#list .plat button:hover,#list .plat button[aria-expanded=true]{color:#fff;border-color:#ffffff80}
+.pop{position:absolute;right:0;top:calc(100% + .5rem);min-width:12rem;padding:.35rem;background:#282828;border:1px solid #ffffff26;border-radius:.7rem;box-shadow:0 .8rem 2rem #000b}
+.pop::before{content:"";position:absolute;right:1.6rem;top:-.35rem;width:.6rem;height:.6rem;background:#282828;border:solid #ffffff26;border-width:1px 0 0 1px;transform:rotate(45deg)}
+.pop.up{top:auto;bottom:calc(100% + .5rem)}.pop.up::before{top:auto;bottom:-.35rem;transform:rotate(225deg)}
+.pop a{display:flex;align-items:center;gap:.6rem;padding:.55rem .6rem;border-radius:.45rem;color:#fff;font-size:.85rem;text-decoration:none;white-space:nowrap}
+.pop a:hover,.pop a:focus-visible{background:#ffffff1a}
+.pop i{width:1.1rem;height:1.1rem;flex:none;background:var(--c);-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+@media(max-width:46rem){#list .plat{grid-column:2;justify-self:start}#list .pop{right:auto;left:0}#list .pop::before{right:auto;left:1.6rem}}
+</style>
+<aside><div class="brand"><img src="/logo.png" alt="">Happify<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
+<div class="card"><h4>You</h4><input id="code" type="password" placeholder="Invite code"><input id="name" placeholder="Your name" maxlength="30"></div>
+<div class="card"><h4>Listen on</h4><div id="playlists"></div><small id="deezerNote" style="display:block;color:var(--soft);margin-top:.4rem"></small></div>
+<div class="card apple"><h4><span class="ico" style="--c:#fb5bc5;--i:url(/icons/applemusic.svg)" aria-hidden="true"></span>Apple Music<span class="tag">experimental</span></h4><div id="apple"></div><button id="guide">Guided setup</button></div>
+<div class="card stats"><div><b id="total">–</b><span>songs</span></div><div><b id="friends">–</b><span>friends adding</span></div></div>
+<div class="card" id="how"><h4>How it works</h4><ol class="steps"><li>Type the invite code and your name.</li><li>Search for a song and press Add.</li><li>Listen in your own music app.</li></ol></div>
+<div class="card next"><h4>Next playlist check</h4><span id="timer" role="timer">5:00</span><p>Songs added by hand in Spotify or YouTube show up after a check.</p><div id="bar"><i></i></div></div>
+<div id="credit"></div></aside>
+<button id="more" aria-label="More options" aria-haspopup="true" aria-expanded="false">⋮</button>
+<div id="menu" hidden><button id="helpOpen">Help</button></div>
+<dialog id="help"><h2>Help</h2>
+<p>Happify is a shared playlist for friends. Add a song here and it is sent to the Spotify and YouTube Music playlists, and to TIDAL when the owner has connected it.</p>
+<p>Every 5 minutes it also checks both playlists for songs added by hand, lists them here and copies them to the other one. A few are taken in per check, so big batches take longer.</p>
+<p>The Deezer playlist is copied from Spotify by Soundiiz on a schedule, so new songs show up there later.</p>
+<p>Apple Music support is experimental: the playlist is copied by hand and does not update by itself.</p>
+<p>© 2026 @quonkiecoding<br><a href="https://github.com/quonkiecoding/happify" target="_blank" rel="noopener">github.com/quonkiecoding/happify</a></p>
+<p><small>Spotify, YouTube Music, TIDAL, Deezer and Apple Music names and logos belong to their owners.</small></p>
+<form method="dialog"><button>Close</button></form></dialog>
+<dialog id="scare"><video id="horsejumpscare" src="/horsejumpscare.mp4" preload="auto" playsinline></video><video id="fasthorse" src="/fasthorse.mp4" preload="auto" playsinline hidden></video></dialog>
+<main><header><input id="q" type="search" placeholder="What do you want to add?" autocomplete="off"></header>
+<section id="found" hidden><h2>Results</h2><ul id="hits"></ul></section>
+<div class="hero"><img id="cover" src="/loading.png" alt="" onerror="this.onerror=null;this.src='/logo.png'"><div>Shared playlist<h1 id="title">Our playlist</h1><p id="count"></p></div></div>
+<section class="songs"><p id="status" role="status"></p>
+<div class="cols" id="cols" hidden><span class="n">#</span><span class="head">Title</span><span class="al">Album</span><span class="by">Added by</span><span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" role="img" aria-label="Duration"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8h3"/></svg></span></div>
+<ul id="list"></ul></section></main>
+<script src="/credit.js"></script>
+<script src="/apple.js"></script>
+<script src="/search.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const say = (t) => ($("status").textContent = t);
+const plain = (t) => t.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
+// Same song, however the two services write "feat." and several artists.
+const id = (s) => plain(s.title.replace(/\s*[([](feat|ft|with)\b.*?[)\]]| - [^-]*remaster.*/gi, "") + "|" + s.artist.split(/\s*(?:,|&| feat\.? | ft\.? )\s*/i)[0]);
+let have = new Set(), timer, reload;
+async function api(body) {
+  const r = await fetch("/api/songs", { method: body ? "POST" : "GET", headers: { authorization: "Bearer " + encodeURIComponent($("code").value) }, body: body && JSON.stringify(body) });
+  const data = await r.json();
+  if (!r.ok) throw Object.assign(new Error(data.error), { status: r.status });
+  return data;
+}
+const row = (s, n, ...extra) => el("li", {}, el("span", { className: "n", textContent: n }), el("img", { src: s.artwork || "/logo.png", alt: "", loading: "lazy" }),
+  el("div", {}, el("b", { className: "t", textContent: s.title, style: "display:block" }), el("small", { className: "t", textContent: s.artist })), ...extra);
+const hue = (who) => [...who].reduce((h, c) => h * 31 + c.charCodeAt(0), 7) % 360;
+const initial = (who) => el("i", { textContent: who[0].toUpperCase(), style: `--h:${hue(who)}`, ariaHidden: "true" });
+const addedBy = (who, picture) => el("span", { className: who ? "by" : "by none", title: who ? "Added by " + who : "" },
+  ...(who ? [picture ? el("img", { src: picture, alt: "", referrerPolicy: "no-referrer", onerror: (e) => e.target.replaceWith(initial(who)) }) : initial(who), el("span", { className: "t", textContent: who })] : [el("span", { textContent: "—" })]));
+const length = (ms) => (ms ? `${Math.floor(Math.round(ms / 1000) / 60)}:${String(Math.round(ms / 1000) % 60).padStart(2, "0")}` : "—");
+// "Platforms" opens a small menu attached to its own button. Only one is open at a time.
+const ICONS = { "Spotify": ["spotify", "#1ed760"], "YouTube Music": ["youtubemusic", "#ff4e45"], "Apple Music": ["applemusic", "#fb5bc5"], "TIDAL": ["tidal", "#fff"], "Deezer": ["deezer", "#b469ff"] };
+let openMenu;
+function closeMenu() {
+  if (!openMenu) return;
+  openMenu.pop.hidden = true;
+  openMenu.button.setAttribute("aria-expanded", "false");
+  openMenu.button.closest("li")?.classList.remove("open");
+  openMenu = undefined;
+}
+function platforms(links) {
+  const usable = links.filter((l) => l[1].startsWith("https://"));
+  if (!usable.length) return el("span", { className: "plat" });
+  const pop = el("div", { className: "pop", hidden: true }, ...usable.map(([n, u]) => {
+    const name = n.replace(" search", ""), [icon, color] = ICONS[name] || ["deezer", "#fff"];
+    return el("a", { href: u, target: "_blank", rel: "noopener", onclick: closeMenu }, el("i", { ariaHidden: "true", style: `--i:url(/icons/${icon}.svg);--c:${color}` }), name);
+  }));
+  const button = el("button", { type: "button", textContent: "Platforms" });
+  button.setAttribute("aria-expanded", "false");
+  button.onclick = () => {
+    const same = openMenu?.button === button;
+    closeMenu();
+    if (same) return;
+    pop.hidden = false;
+    button.setAttribute("aria-expanded", "true");
+    button.closest("li").classList.add("open");
+    // Open upwards when there is no room under the button.
+    pop.classList.toggle("up", button.getBoundingClientRect().bottom + pop.offsetHeight + 16 > innerHeight);
+    openMenu = { button, pop };
+  };
+  return el("span", { className: "plat" }, button, pop);
+}
+document.addEventListener("click", (e) => { if (openMenu && !e.target.closest(".plat")) closeMenu(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && openMenu) { openMenu.button.focus(); closeMenu(); } });
+async function load() {
+  try {
+    const { name, image, songs } = await api();
+    $("title").textContent = name || "Our playlist";
+    $("cover").src = image || "/logo.png";
+    const friends = new Set(songs.map((s) => s.addedBy).filter(Boolean));
+    have = new Set(songs.map(id));
+    $("total").textContent = songs.length;
+    $("friends").textContent = friends.size;
+    $("count").textContent = songs.length + (songs.length === 1 ? " song" : " songs");
+    $("cols").hidden = !songs.length;
+    closeMenu();
+    $("list").replaceChildren(...songs.map((s, i) => row(s, i + 1,
+      el("span", { className: "al t", textContent: s.album || "", title: s.album || "" }), addedBy(s.addedBy, s.picture), el("span", { className: "dur", textContent: length(s.duration) }),
+      platforms(s.links))));
+    say("");
+  } catch (e) { say(e.message); }
+}
+let latest = "";
+async function search() {
+  const term = $("q").value.trim();
+  latest = term;
+  $("found").hidden = term.length < 2;
+  if (term.length < 2) return;
+  const note = (text) => $("hits").replaceChildren(el("p", { textContent: text }));
+  note("Searching…");
+  const best = await HappifySearch.find(term, $("code").value);
+  if (term !== latest) return;
+  if (!best) return note(`Search could not be reached. ${HappifySearch.problem() || "Check your connection and try again."}`);
+  $("hits").scrollTop = 0;
+  $("hits").replaceChildren(...best.map((song, i) => {
+    const add = el("button", { textContent: have.has(id(song)) ? "✓ Added" : "Add", disabled: have.has(id(song)) });
+    add.onclick = async () => {
+      if (!$("name").value.trim()) { say("Type your name first."); return $("name").focus(); }
+      add.disabled = true; add.textContent = "Adding…";
+      try { const { albumArtist, rank, ...chosen } = song; await api({ ...chosen, addedBy: $("name").value }); }
+      catch (e) { if (e.status !== 409) { add.disabled = false; add.textContent = "Retry"; return alert(e.message); } }
+      add.textContent = "✓ Added"; have.add(id(song));
+      clearTimeout(reload); reload = setTimeout(load, 800);
+    };
+    return row(song, i + 1, add);
+  }));
+  if (!best.length) $("hits").replaceChildren(el("p", { textContent: "No songs found." }));
+}
+$("q").oninput = () => { clearTimeout(timer); timer = setTimeout(search, 450); };
+for (const k of ["code", "name"]) {
+  try { $(k).value = localStorage.getItem(k) || ""; } catch {}
+  $(k).onchange = () => { try { localStorage.setItem(k, $(k).value); } catch {} if (k === "code") load(); };
+}
+// The server checks on every 5-minute mark of the clock (see wrangler.toml).
+let last = 300;
+function tick() {
+  const left = 300 - (Math.floor(Date.now() / 1000) % 300);
+  $("timer").textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+  $("bar").firstChild.style.width = `${100 - left / 3}%`;
+  // A new round has started: give the check half a minute, then show what it found.
+  if (left > last && $("code").value) setTimeout(load, 30_000);
+  last = left;
+}
+tick(); setInterval(tick, 1000);
+const menu = (open) => { $("menu").hidden = !open; $("more").setAttribute("aria-expanded", open); };
+$("more").onclick = (e) => { e.stopPropagation(); menu($("menu").hidden); };
+document.addEventListener("click", () => menu(false));
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") menu(false); });
+$("helpOpen").onclick = () => $("help").showModal();
+let listen = {};
+$("guide").onclick = () => appleGuide({ spotify: listen["Spotify"], apple: listen["Apple Music"] });
+fetch("/api/playlists").then((r) => r.json()).then((all) => {
+  listen = Object.fromEntries(all);
+  const link = (n, u) => {
+    const a = el("a", { textContent: n, href: u, target: "_blank", rel: "noopener" });
+    a.dataset.s = n;
+    return a;
+  };
+  $("playlists").replaceChildren(...all.filter(([n]) => n !== "Apple Music").map(([n, u]) => link(n, u)));
+  const time = all.find(([n]) => n === "Deezer")?.[2];
+  $("deezerNote").textContent = time ? `Deezer updates daily around ${time} (Belgium/France time)` : "";
+  if (listen["Apple Music"]) $("apple").replaceChildren(el("a", { textContent: "Open playlist ↗", href: listen["Apple Music"], target: "_blank", rel: "noopener" }));
+}).catch(() => {});
+// The owner's video buttons on /admin.
+const films = [...$("scare").querySelectorAll("video")];
+let film = films[0];
+const hide = () => { film.pause(); $("scare").close(); };
+for (const v of films) v.onended = v.onerror = () => { if (v === film) hide(); };
+$("scare").onclose = () => film.pause();
+// Browsers only allow sound after a tap, click or key press on the page. Starting and at once
+// stopping the videos during one unlocks them without being heard.
+function unlock(e) {
+  if (e.key === "Escape") return;
+  if ($("scare").open) { film.muted = false; return; } // already playing silently: turn the sound on
+  for (const v of films) {
+    v.muted = false;
+    v.play().catch(() => {});
+    v.pause();
+  }
+}
+document.addEventListener("click", unlock, true);
+document.addEventListener("keydown", unlock, true);
+let seen = "";
+try { seen = sessionStorage.getItem("scare") || ""; } catch {}
+async function scareCheck() {
+  if (document.hidden) return;
+  try {
+    const { id, age, film: name } = await (await fetch("/api/scare")).json();
+    // Only a fresh press counts, so someone arriving later is left alone.
+    if (!id || id === seen || age > 15_000) return;
+    seen = id;
+    try { sessionStorage.setItem("scare", id); } catch {}
+    film.pause();
+    film = films.find((v) => v.id === name) ?? films[0];
+    for (const v of films) v.hidden = v !== film;
+    if (!$("scare").open) $("scare").showModal();
+    film.currentTime = 0;
+    film.muted = false;
+    // Browsers block sound on a page nobody has tapped yet: then play it silently.
+    film.play().catch(() => { film.muted = true; film.play().catch(hide); });
+  } catch {}
+}
+scareCheck(); setInterval(scareCheck, 5000);
+if ($("code").value) load(); else say("Enter your invite code to see the playlist.");
+</script></html>

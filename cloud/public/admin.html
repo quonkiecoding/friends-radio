@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Happify admin</title><link rel="icon" href="/logo.png">
+<style>
+:root{color-scheme:dark;--g:#1ed760;--soft:#a7a7a7;--line:#ffffff14}*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0 auto;max-width:44rem;padding:1rem 1rem 6rem;font:15px/1.5 system-ui,sans-serif;color:#fff;background:radial-gradient(60rem 30rem at 50% -10rem,#1ed76030,transparent),#0b0b0c;min-height:100vh}
+a{color:var(--g)}h1{font-size:1.4rem;margin:0;letter-spacing:-.02em}h2{font-size:1.05rem;margin:0 0 .3rem}p{color:var(--soft);margin:.4rem 0}code{word-break:break-all}
+header{display:flex;align-items:center;gap:.8rem;margin:.5rem 0 1rem}header img{width:2.6rem;border-radius:.7rem;box-shadow:0 0 1.4rem #1ed76066}header h1{margin-right:auto}
+input,button{font:inherit;border-radius:2rem;padding:.7rem 1.1rem;transition:.2s}
+input{width:100%;color:#fff;background:#0008;border:1px solid #ffffff22;margin:.3rem 0}input:focus{outline:0;border-color:var(--g);box-shadow:0 0 0 3px #1ed76033}
+button{border:1px solid transparent;background:var(--g);color:#04150a;font-weight:700;cursor:pointer}button:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-1px)}button:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset:2px}button:disabled{opacity:.45;cursor:default}
+.ghost{background:transparent;color:#fff;border-color:#ffffff44}.red{background:#e5484d;color:#fff}
+button.busy::after{content:"";display:inline-block;width:.8em;height:.8em;margin-left:.5em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-.05em}
+@keyframes spin{to{transform:rotate(1turn)}}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+nav{position:sticky;top:.5rem;z-index:2;display:flex;gap:.25rem;padding:.3rem;border-radius:2rem;background:#1b1b1ef2;border:1px solid var(--line);backdrop-filter:blur(10px);margin-bottom:1rem}
+nav button{flex:1;background:transparent;color:var(--soft);padding:.55rem .4rem}nav button[aria-selected=true]{background:#fff;color:#000}
+section{animation:in .25s both}.card{background:#151517;border:1px solid var(--line);border-radius:1.1rem;padding:1.1rem;margin-bottom:.8rem}
+#login{max-width:22rem;margin:18vh auto 0;text-align:center}#login button{width:100%}#login img{width:4rem;border-radius:1rem}
+summary{display:flex;align-items:center;gap:.6rem;font-weight:800;cursor:pointer;list-style:none}summary i{width:.7rem;height:.7rem;border-radius:50%;background:var(--c);box-shadow:0 0 .7rem var(--c)}summary::after{content:"⌄";color:var(--soft);transition:.2s}details[open] summary::after{transform:rotate(180deg)}
+.chip{margin-left:auto;font-size:.75rem;font-weight:600;padding:.15rem .7rem;border-radius:2rem;background:#ffffff14;color:var(--soft);text-align:right}
+h3{font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:var(--soft);margin:1.3rem 0 .4rem}ol{padding-left:1.2rem}ol li{margin:.4rem 0}
+#drop{display:block;border:2px dashed #ffffff33;border-radius:1rem;padding:1.4rem;text-align:center;cursor:pointer;margin:.5rem 0}#drop:hover{border-color:var(--g)}
+.row{display:flex;gap:.5rem;align-items:center}.row input{flex:1;min-width:0}
+#list{list-style:none;padding:0;margin:.5rem 0 0}#list li{display:flex;gap:.8rem;align-items:center;padding:.45rem;border-radius:.6rem;transition:background .2s}#list li:nth-child(odd){background:#ffffff12}#list li:hover{background:#ffffff1f}
+#list img{width:2.8rem;height:2.8rem;border-radius:.35rem;object-fit:cover}#list div{flex:1;min-width:0}#list b,#list small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#list b{font-weight:600}small{color:var(--soft)}
+#list button{padding:.3rem .9rem;font-size:.85rem}#list button:hover{border-color:#e5484d;color:#ff8085}
+.person{padding:.8rem 0;border-top:1px solid var(--line)}.person a{word-break:break-all}
+summary em{font:600 .7rem system-ui;font-style:normal;text-transform:uppercase;letter-spacing:.08em;color:#ffc53d;border:1px solid #ffc53d66;border-radius:2rem;padding:.05rem .5rem}
+#limit{border-color:#ffc53d88}#limit b{font-size:1.5rem;font-variant-numeric:tabular-nums}.danger{border-color:#e5484d55}.choice{display:flex;gap:.7rem;padding:.8rem;border:1px solid var(--line);border-radius:.8rem;margin:.5rem 0;cursor:pointer}.choice:has(:checked){border-color:#e5484d;background:#e5484d14}.choice input{width:auto;margin:.3rem 0 0;box-shadow:none;accent-color:#e5484d}
+#toast{position:fixed;left:50%;bottom:1rem;translate:-50% 0;width:min(32rem,calc(100% - 2rem));padding:.8rem 1.2rem;border-radius:1rem;background:#fff;color:#000;font-weight:600;box-shadow:0 1rem 2.5rem #000a;z-index:5;animation:in .25s both;cursor:pointer}#toast.bad{background:#e5484d;color:#fff}#toast:empty{display:none}
+dialog{border:1px solid var(--line);border-radius:1.1rem;background:#1b1b1e;color:#fff;max-width:22rem;padding:1.2rem}dialog::backdrop{background:#000a;backdrop-filter:blur(3px)}dialog .row{justify-content:flex-end;margin-top:1rem}
+@media(prefers-reduced-motion:reduce){*{animation-duration:0s!important;transition:none!important}}
+#setup .choice:has(:checked){border-color:var(--g);background:#1ed76014}#setup .choice input{accent-color:var(--g)}
+</style>
+<div id="login" class="card"><img src="/logo.png" alt=""><h1>Happify admin</h1><input id="key" type="password" placeholder="Owner password"><button id="enter">Log in</button></div>
+<div id="panel" hidden>
+<header><img src="/logo.png" alt=""><h1>Happify admin</h1><button id="sync">Sync now</button><button id="out" class="ghost">Log out</button></header>
+<nav role="tablist"><button role="tab" data-tab="songs">Songs</button><button role="tab" data-tab="names">Names</button><button role="tab" data-tab="setup">Setup</button><button role="tab" data-tab="invite">Invite</button><button role="tab" data-tab="danger">Delete</button><button role="tab" data-tab="fun">Fun</button></nav>
+<div id="limit" class="card" role="region" aria-label="Spotify limit" hidden><h2 id="limitTitle"></h2><b id="limitWait"></b><p id="limitWhen"></p><p id="limitSeen"></p></div>
+
+<section id="songs"><div class="card"><div class="row"><input id="filter" type="search" placeholder="Search songs, artists or friends"><button id="refresh" class="ghost">Refresh</button></div><p id="count"></p><ul id="list"></ul></div>
+<div class="card"><h2>Import a playlist</h2><p>Paste a Spotify or YouTube playlist link. Its songs are added to Happify and to your playlists.</p><input id="importLink" placeholder="Playlist link"><button id="import">Import</button></div></section>
+
+<section id="names"><div class="card"><h2>Who added it?</h2><p>These Spotify accounts added songs by hand. Open a profile to see who it is, then type their name. The picture link is optional.</p><div id="persons"></div></div></section>
+
+<section id="setup"><p id="report"></p><div id="services"></div>
+<div class="card"><h2>Playlist cover</h2><p>The picture at the top of your website. It does not change the cover inside Spotify or other apps.</p>
+<label class="choice"><input type="radio" name="cover" id="coverSpotify" style="width:auto" checked> Use the Spotify playlist picture</label>
+<label class="choice"><input type="radio" name="cover" id="coverOwn" style="width:auto"> Use my own picture</label>
+<input id="coverFile" type="file" accept="image/*" aria-label="Choose a picture"><img id="coverPreview" alt="Your picture" hidden style="display:block;width:9rem;height:9rem;object-fit:cover;border-radius:.6rem;margin:.6rem 0"><button id="saveCover">Save cover</button></div>
+<div class="card"><h2>Deezer</h2><p>Paste the public Deezer playlist that Soundiiz keeps up to date. Save it empty to remove it.</p><input id="deezer" placeholder="Deezer playlist link"><p>Daily sync time you chose in Soundiiz (shown to friends):</p><input id="deezerTime" type="time"><button id="saveDeezer" class="ghost">Save Deezer</button></div>
+<div class="card"><h2>Apple Music</h2><p>Copy your Spotify playlist with Apple's transfer tool, one step at a time.</p><button id="appleStart">Start guided setup</button><p>Or paste the link yourself. Save it empty to remove it.</p><input id="apple" placeholder="Apple Music playlist link"><button id="saveApple" class="ghost">Save Apple link</button></div></section>
+
+<section id="invite"><div class="card"><h2>Invite code for friends</h2><p>Saving a new code replaces the old one.</p><input id="code" placeholder="New invite code (8+ characters)"><button id="save">Save invite code</button></div></section>
+
+<section id="fun"><div class="card"><h2>Horse jumpscare 🐴</h2><p>Plays the video full screen for everyone who has the site open right now, then it goes away by itself. It starts within 5 seconds.</p><button id="scare">Jumpscare everyone</button></div>
+<div class="card"><h2>Fast horse 🐎</h2><p>Plays the video full screen for everyone who has the site open right now, then it goes away by itself. It starts within 5 seconds.</p><button id="fast">Send the fast horse</button></div></section>
+
+<section id="danger"><div class="card danger"><h2>Delete everything</h2><p>This cannot be undone.</p>
+<label class="choice"><input type="radio" name="scope" value="ours" checked><span><b>Only songs added through Happify</b><br><small>Songs that were in your playlist before stay.</small></span></label>
+<label class="choice"><input type="radio" name="scope" value="all"><span><b>Empty all connected playlists</b><br><small>Removes everything from your Spotify, YouTube and TIDAL playlists, including songs you had before Happify.</small></span></label>
+<input id="confirm" placeholder="Type DELETE to confirm" autocomplete="off"><button id="wipe" class="red" disabled>Delete songs</button></div></section>
+</div>
+<div id="toast" role="status"></div>
+<dialog id="ask"><form method="dialog"><h2>Remove this song?</h2><p id="what"></p><div class="row"><button class="ghost" value="no">Cancel</button><button class="red" value="yes">Remove</button></div></form></dialog>
+<script src="/apple.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+let key = "", songs = [], timer;
+if (location.protocol === "http:" && location.hostname !== "localhost") location.protocol = "https:";
+// Messages float at the bottom, so they are seen wherever you are on the page.
+function say(t, bad = false) {
+  clearTimeout(timer);
+  $("toast").textContent = t; $("toast").className = bad ? "bad" : "";
+  if (t && !bad) timer = setTimeout(() => ($("toast").textContent = ""), 7000);
+}
+const fail = (t) => say(t, true);
+$("toast").onclick = () => say("");
+async function api(path, body) {
+  const r = await fetch("/api/owner/" + path, { method: body ? "POST" : "GET", headers: { authorization: "Bearer " + encodeURIComponent(key) }, body: body && JSON.stringify(body) });
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error);
+  return data;
+}
+// Shows a spinner on the pressed button and blocks double clicks.
+const run = (job) => async (event) => {
+  const button = event?.currentTarget?.tagName === "BUTTON" ? event.currentTarget : null;
+  say("");
+  if (button) { button.disabled = true; button.classList.add("busy"); }
+  try { await job(); } catch (e) { fail(e.message); }
+  if (button) { button.disabled = false; button.classList.remove("busy"); }
+  check();
+  loadLimit();
+};
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+function draw() {
+  const term = $("filter").value.trim().toLowerCase();
+  const shown = songs.filter((s) => `${s.title} ${s.artist} ${s.addedBy ?? ""}`.toLowerCase().includes(term));
+  $("count").textContent = songs.length ? `${shown.length} of ${songs.length} songs` : "No songs yet.";
+  $("list").replaceChildren(...shown.map((s) => {
+    const note = s.addedBy ? "added by " + s.addedBy + (s.waiting ? " · not on Spotify yet" : "") + (s.noYoutube ? " · not on YouTube yet" : "") + (s.noTidal ? " · not on TIDAL yet" : "") : "already in the playlist";
+    const li = el("li", {}, el("img", { src: s.artwork || "/logo.png", alt: "", loading: "lazy" }),
+      el("div", {}, el("b", { textContent: s.title }), el("small", { textContent: s.artist + " · " + note })));
+    // Local files in Spotify have no ID, so only Spotify itself can remove them.
+    if (s.id || s.spotify) li.append(el("button", { textContent: "Remove", className: "ghost", onclick: (event) => remove(s, event) }));
+    return li;
+  }));
+}
+function remove(s, event) {
+  const button = event.currentTarget;
+  $("what").textContent = `“${s.title}” by ${s.artist} will be removed from your connected playlists and this list.`;
+  $("ask").returnValue = "";
+  $("ask").onclose = () => {
+    if ($("ask").returnValue !== "yes") return;
+    run(async () => { const r = await api("remove", { id: s.id, spotify: s.spotify }); await load(); say(r.message); })({ currentTarget: button });
+  };
+  $("ask").showModal();
+}
+async function load() { songs = await api("songs"); draw(); }
+async function names() {
+  const all = await api("people");
+  $("persons").replaceChildren(...all.map((p) => {
+    const name = el("input", { value: p.name, placeholder: "Name", maxLength: 30 });
+    const picture = el("input", { value: p.picture, placeholder: "Picture link (optional)" });
+    const save = el("button", { textContent: "Save" });
+    save.onclick = run(async () => { const r = await api("people", { id: p.id, name: name.value, picture: picture.value }); await load(); say(r.message); });
+    return el("div", { className: "person" }, el("a", { href: p.url, target: "_blank", rel: "noopener", textContent: p.url }),
+      el("small", { textContent: ` ${p.songs} ${p.songs === 1 ? "song" : "songs"}` }), name, picture, save);
+  }));
+  if (!all.length) $("persons").replaceChildren(el("p", { textContent: "Nobody to name yet." }));
+}
+function show(tab) {
+  for (const b of document.querySelectorAll("nav button")) {
+    b.setAttribute("aria-selected", b.dataset.tab === tab);
+    $(b.dataset.tab).hidden = b.dataset.tab !== tab;
+  }
+}
+for (const b of document.querySelectorAll("nav button")) b.onclick = () => { show(b.dataset.tab); if (b.dataset.tab === "names") run(names)(); };
+const link = (href, label) => `<a href="${href}" target="_blank" rel="noopener" >${label}</a>`;
+const items = (list) => "<ol>" + list.map((x) => `<li>${x}</li>`).join("") + "</ol>";
+// "spotify2" is the experimental second Spotify app: the same steps, kept apart.
+for (const id of ["spotify", "spotify2", "youtube", "tidal"]) {
+  const tidal = id === "tidal";
+  const t = id === "youtube" || tidal ? id : "spotify", second = id === "spotify2", slot = second ? 2 : 1;
+  const address = `${location.origin}/callback/${t}`;
+  const spotify = t === "spotify", name = spotify ? "Spotify" : tidal ? "TIDAL" : "YouTube";
+  const copy = `Your redirect address:<br><code>${address}</code><button id="${id}-copy" class="ghost">Copy address</button>`;
+  const create = tidal ? [
+    `Open the ${link("https://developer.tidal.com/dashboard", "TIDAL developer dashboard")} and log in with your own TIDAL account.`,
+    "Accept the developer terms if asked, then press <b>Create app</b> and type any name and description.",
+    "In the app's settings, under <b>Redirect URIs</b>, paste the address and save.",
+    "Under <b>Scopes</b>, tick <b>user.read</b>, <b>playlists.read</b>, <b>playlists.write</b> and <b>search.read</b>, then save.",
+    "Copy the <b>Client ID</b> (not the secret).",
+  ] : spotify ? [
+    `Open the ${link("https://developer.spotify.com/dashboard", "Spotify dashboard")}. You need Premium.`,
+    second ? "Press <b>Create app</b> again and give this one a different name. Do not reuse your first app."
+      : "Press <b>Create app</b> and type any name and description. If you already have an app, open it and go to Settings.",
+    "Under <b>Redirect URIs</b>, paste the address and press <b>Add</b>.",
+    "Tick <b>Web API</b>, accept the terms if asked, and press <b>Save</b>.",
+    "Under <b>User Management</b>, add the name and email of your Spotify account.",
+    "Copy the <b>Client ID</b> (not the secret).",
+  ] : [
+    `Open ${link("https://console.cloud.google.com/apis/library/youtube.googleapis.com", "YouTube Data API v3")}, create or pick a project and press <b>Enable</b>.`,
+    `Open ${link("https://console.cloud.google.com/auth/overview", "Google Auth Platform")}. If asked, press <b>Get started</b> and choose <b>External</b>.`,
+    "Under <b>Audience → Test users</b>, add your own Google email.",
+    "Under <b>Clients → Create client</b>, choose <b>Web application</b>.",
+    "Under <b>Authorised redirect URIs</b>, paste the address and press <b>Create</b>.",
+    "Press <b>Download JSON</b> straight away. Google shows the secret only once.",
+  ];
+  const keys = spotify || tidal ? `<input id="${id}-id" placeholder="Paste the Client ID" autocomplete="off">`
+    : '<label id="drop">Drop the downloaded file here, or click to choose it<input id="file" type="file" accept=".json,application/json" hidden></label>';
+  const where = tidal ? "In TIDAL, create a playlist or open one of yours and make it <b>public</b>. Then choose <b>Share → Copy link</b>. To switch TIDAL off later, save this box empty."
+    : spotify ? "In Spotify, open your playlist, then ⋯ → Share → Copy link to playlist."
+    : "In YouTube, open your playlist and copy its link. Set its ordering to <b>Manual</b>.";
+  const box = document.createElement("details");
+  box.className = "card";
+  box.id = id + "-box";
+  box.innerHTML = `<summary><i style="--c:${spotify ? "#1ed760" : tidal ? "#fff" : "#ff4e45"}"></i>${second ? 'Spotify app 2 <em>Experimental</em>' : tidal ? 'TIDAL <em>Experimental</em>' : name}<span class="chip" id="${id}-state"></span></summary>
+${second ? `<p>A spare Spotify developer app you can switch to and back again. Both apps on the same Spotify account share one quota, so this does not give you more requests. To keep things the same for your friends, save the same playlist link in both.</p>
+<p><b id="using"></b></p><button id="switch">Switch to app 2</button>` : ""}
+${tidal ? `<p><b>Read this first.</b> ${link("https://developer.tidal.com/documentation/guidelines/guidelines-developer-guidelines", "TIDAL's developer guidelines")} do not allow moving data between TIDAL and another service without TIDAL's written approval, and allow non-commercial use only. Happify copying its songs to TIDAL may count as that. The developer app is yours, so TIDAL could close it or act on your account.</p>` : ""}
+<h3>1. Create your ${name} app</h3><p>${copy}</p>${items(create)}
+<h3>2. Connect</h3>${keys}<button id="${id}-connect">Connect ${name}</button>${spotify || tidal ? "" : "<p>If Google warns that the app is not verified, it is your own app: choose Continue.</p>"}
+<h3>3. Choose your playlist</h3><p>${where}</p><input id="${id}-link" placeholder="Playlist link"><button id="${id}-save" class="ghost">Save playlist</button>
+<h3>4. Send the songs</h3><p>${second ? "Press <b>Switch to app 2</b> above, then" : "Press"} <b>Sync now</b> at the top.</p>${tidal ? "<p>TIDAL takes 5 new songs per check (every 5 minutes), so a long list fills up over time. Songs go from Happify to TIDAL only: songs you add inside TIDAL stay there and are not copied elsewhere.</p>" : ""}${spotify || tidal ? "" : "<p>While your Google app is in Testing, connect again every 7 days. Publishing it under Audience ends that limit.</p>"}`;
+  $("services").append(box);
+  $(id + "-copy").onclick = run(async () => { await navigator.clipboard.writeText(address); say("Copied."); });
+  $(id + "-connect").onclick = run(async () => {
+    if (t === "youtube" && !google) return fail("Add your client_secret file first.");
+    const keys = t === "youtube" ? google : { clientId: $(id + "-id").value.trim() };
+    if (t === "spotify" && !/^[0-9a-f]{32}$/i.test(keys.clientId)) return fail("A Client ID is 32 letters and numbers. Copy it again.");
+    if (tidal && !keys.clientId) return fail("Paste the Client ID first.");
+    const { url } = await api("setup/keys", { target: t, slot, ...keys });
+    // Opens this card again after coming back from the login.
+    try { sessionStorage.setItem("connecting", id); } catch {}
+    location.href = url;
+  });
+  $(id + "-save").onclick = run(async () => { say((await api("setup/playlist", { target: t, slot, link: $(id + "-link").value })).message); await status(); });
+}
+let using = 1;
+$("switch").onclick = run(async () => {
+  say("Switching…");
+  const r = await api("setup/switch", { slot: using === 1 ? 2 : 1 });
+  await status(); await load();
+  say(r.message);
+});
+// Google's downloaded file holds both the ID and the secret. It is read here, in the browser.
+let google;
+async function readSecret(file) {
+  google = undefined;
+  let web;
+  try { web = JSON.parse(await file.text()).web; } catch {}
+  if (!web?.client_id || !web?.client_secret) return fail("Use the file of a “Web application” client, not a Desktop one.");
+  if (!web.redirect_uris?.includes(location.origin + "/callback/youtube")) return fail("This file lacks the redirect address. Add it in Google Cloud, save, then download the file again.");
+  google = { clientId: web.client_id, clientSecret: web.client_secret };
+  $("drop").firstChild.textContent = "✓ " + file.name;
+  say("");
+}
+$("file").onchange = () => { if ($("file").files[0]) readSecret($("file").files[0]); };
+$("drop").ondragover = (e) => e.preventDefault();
+$("drop").ondrop = (e) => { e.preventDefault(); if (e.dataTransfer.files[0]) readSecret(e.dataTransfer.files[0]); };
+async function status() {
+  const all = await api("setup/status");
+  using = all.using;
+  for (const id of ["spotify", "spotify2", "youtube", "tidal"]) {
+    const s = all[id], active = (id === "spotify" && using === 1) || (id === "spotify2" && using === 2);
+    $(id + "-state").textContent = (s.playlist ? "✓ " + s.playlist : s.user ? "Connected as " + s.user : "Not connected") + (active && s.user ? " · in use" : "");
+  }
+  $("using").textContent = `Now using: app ${using}${using === 1 ? " (your first one)" : ""}`;
+  $("switch").textContent = using === 1 ? "Switch to app 2" : "Switch back to app 1";
+}
+const report = async () => ($("report").textContent = "Last sync: " + (await api("setup/report", {})).message);
+const saveApple = async (link) => { say((await api("setup/apple", { link })).message); $("apple").value = link; };
+// Any picture the browser can open becomes a square 640 px JPEG, cut from the middle.
+async function shrink(file) {
+  const url = URL.createObjectURL(file), img = new Image();
+  try {
+    img.src = url;
+    await img.decode();
+    const side = Math.min(img.naturalWidth, img.naturalHeight);
+    if (!side) throw new Error();
+    const canvas = Object.assign(document.createElement("canvas"), { width: 640, height: 640 }), draw = canvas.getContext("2d");
+    draw.fillStyle = "#121212"; draw.fillRect(0, 0, 640, 640);
+    draw.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 640, 640);
+    return canvas.toDataURL("image/jpeg", .86);
+  } catch { throw new Error("This browser cannot open that picture. Try a PNG or JPG."); }
+  finally { URL.revokeObjectURL(url); }
+}
+let picked;
+function showCover(src) { $("coverPreview").src = src || ""; $("coverPreview").hidden = !src; }
+async function loadCover() {
+  const c = await api("cover");
+  $(c.own ? "coverOwn" : "coverSpotify").checked = true;
+  showCover(c.image);
+}
+$("coverFile").onchange = run(async () => {
+  picked = undefined;
+  const file = $("coverFile").files[0];
+  if (!file) return;
+  picked = await shrink(file);
+  showCover(picked);
+  $("coverOwn").checked = true;
+});
+$("saveCover").onclick = run(async () => {
+  const own = $("coverOwn").checked;
+  await api("cover", { own, data: own ? picked : undefined });
+  picked = undefined; $("coverFile").value = "";
+  await loadCover();
+  say(own ? "Saved. Your picture is on the website." : "Saved. The website uses the Spotify picture.");
+});
+$("saveDeezer").onclick = run(async () => { say((await api("setup/deezer", { link: $("deezer").value, time: $("deezerTime").value })).message); });
+$("saveApple").onclick = run(() => saveApple($("apple").value));
+$("appleStart").onclick = run(async () => {
+  const listen = Object.fromEntries(await (await fetch("/api/playlists")).json());
+  appleGuide({ owner: true, spotify: listen["Spotify"], apple: listen["Apple Music"], save: saveApple });
+});
+$("sync").onclick = run(async () => { say("Syncing…"); const r = await api("setup/sync", {}); await load(); await report(); say(r.message); });
+$("refresh").onclick = run(load);
+$("import").onclick = run(async () => {
+  if (!confirm("Add all songs from this playlist to your shared playlists?")) return;
+  say("Importing…");
+  const r = await api("setup/import", { link: $("importLink").value });
+  $("importLink").value = "";
+  await load();
+  say(r.message);
+});
+$("filter").oninput = draw;
+// Spotify's last 429: the wait it asked for, counted down, and the reset time in this device's timezone.
+let limit = null, skew = 0;
+const when = (t) => new Date(t).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit", timeZoneName: "short" });
+function drawLimit() {
+  $("limit").hidden = !limit;
+  if (!limit) return;
+  const known = limit.until !== null, left = known ? Math.ceil((limit.until - Date.now() - skew) / 1000) : 0;
+  $("limitTitle").textContent = known && left <= 0 ? "Spotify wait time is over" : limit.reason === "QUOTA_EXCEEDED" ? "Spotify quota exceeded" : "Spotify rate limit";
+  $("limitWait").textContent = !known ? "Reset time unknown" : left <= 0 ? "" : `${Math.floor(left / 3600)}h ${Math.floor(left / 60) % 60}m ${left % 60}s left`;
+  $("limitWhen").textContent = !known ? "Spotify did not send a Retry-After header, so there is no reset time to show."
+    : left > 0 ? `Estimated reset: ${when(limit.until)}` : `It ended ${when(limit.until)}. You can press Sync now.`;
+  $("limitSeen").textContent = `Spotify refused a request on ${when(limit.at)}.`;
+}
+async function loadLimit() {
+  if (!key) return;
+  try {
+    const r = await api("setup/limit", {});
+    limit = r.limit; skew = r.now - Date.now();
+    drawLimit();
+  } catch {} // keep what is on screen
+}
+setInterval(drawLimit, 1000);
+setInterval(() => { if (!document.hidden && !$("panel").hidden) loadLimit(); }, 60_000);
+// The password is kept for this tab only, until you log out or close it.
+async function enter(value) {
+  key = value;
+  await load(); await status(); await report(); await loadCover();
+  const deezer = (await (await fetch("/api/playlists")).json()).find(([n]) => n === "Deezer");
+  $("deezer").value = deezer?.[1] ?? "";
+  $("deezerTime").value = deezer?.[2] ?? "";
+  try { sessionStorage.setItem("owner", value); } catch {}
+  $("key").value = ""; $("login").hidden = true; $("panel").hidden = false;
+  // Come back from a Spotify or Google login to the setup tab.
+  const back = document.referrer.includes("/callback/");
+  show(back ? "setup" : "songs");
+  try { if (back) $(sessionStorage.getItem("connecting") + "-box").open = true; } catch {}
+}
+$("enter").onclick = run(() => enter($("key").value));
+$("key").onkeydown = (e) => { if (e.key === "Enter") $("enter").click(); };
+$("save").onclick = run(async () => { await api("invite", { code: $("code").value }); say("Saved. Send this code to your friends."); });
+const typed = () => $("confirm").value.trim().toUpperCase() === "DELETE";
+function check() { $("wipe").disabled = !typed() || $("wipe").classList.contains("busy"); }
+$("confirm").oninput = check;
+$("wipe").onclick = run(async () => {
+  if (!typed()) return;
+  const playlist = document.querySelector("[name=scope]:checked").value === "all";
+  say("Deleting…");
+  let r;
+  do { r = await api("remove", { all: "DELETE", playlist }); say(r.message); } while (r.more);
+  $("confirm").value = "";
+  document.querySelector("[name=scope]").checked = true;
+  await load();
+  say(r.message);
+});
+const send = (film) => run(async () => { await api("scare", { film }); say("Sent. Anyone on the site gets it within 5 seconds."); });
+$("scare").onclick = send("horsejumpscare");
+$("fast").onclick = send("fasthorse");
+$("out").onclick = () => { try { sessionStorage.removeItem("owner"); } catch {} location.reload(); };
+try { const saved = sessionStorage.getItem("owner"); if (saved) run(() => enter(saved))(); } catch {}
+</script></html>
+<script src="/credit.js"></script>

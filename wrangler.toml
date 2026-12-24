@@ -1,0 +1,19 @@
+name = "happify"
+main = "cloud/worker.ts"
+compatibility_flags = ["nodejs_compat"]
+compatibility_date = "2026-12-01"
+
+# Every 5 minutes: pick up songs added by hand in Spotify or YouTube.
+[triggers]
+crons = ["*/5 * * * *"]
+
+[assets]
+directory = "cloud/public"
+binding = "ASSETS"
+# The main page goes through the Worker, which fills in the address for link previews.
+run_worker_first = ["/"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "happify"
+# No database_id: the first deploy creates the database in your account.

@@ -1,0 +1,12 @@
+node_modules/
+.env
+songs.json
+config.json
+owner.json
+client_secret*.json
+config.json.tmp
+page.html
+
+songs.backup-*.json
+.wrangler/
+.dev.vars
